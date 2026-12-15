@@ -27,7 +27,7 @@ Rollt der Puck über ein Item, wirkt es für die Person, die ihn zuletzt berühr
 
 ## Lokal starten
 
-Du brauchst [Node.js](https://nodejs.org) ab Version 22 und [Git](https://git-scm.com).
+Du brauchst [Node.js](https://nodejs.org) ab Version 24 und [Git](https://git-scm.com). Wenn du `nvm` nutzt, wechselst du mit `nvm use` im Projektordner auf die passende Version.
 
 ```bash
 git clone https://github.com/kayge88e/pulse-hockey.git
