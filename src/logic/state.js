@@ -30,10 +30,10 @@ export function getActiveItemPool() {
 }
 
 export const game = {
-    started: false,
+    phase: "menu", // 'menu' | 'playing' | 'paused' | 'over'
     score1: 0,
     score2: 0,
-    winner: null,
+    winner: 0, // 0 = noch offen, sonst 1 (unten) oder 2 (oben)
     goalBannerText: "",
     goalBannerTimer: 0,
     serveDirY: 1,
@@ -119,13 +119,44 @@ export function resetPaddles() {
     player2.vx = 0;
     player2.vy = 0;
 
+    for (const p of [player1, player2]) {
+        p.lastX = p.x;
+        p.lastY = p.y;
+    }
 }
 
-export function resetPuck(serveDirY) {
-    puck.x = FIELD_WIDTH / 2;
-    puck.y = FIELD_HEIGHT / 2;
-    puck.vx = (Math.random() * 4 - 2);
-    puck.vy = serveDirY * 4.5;
+// Puck ruhend in die Mitte legen
+export function centerPuck() {
+    puck.x = puck.lastX = FIELD_WIDTH / 2;
+    puck.y = puck.lastY = FIELD_HEIGHT / 2;
+    puck.vx = 0;
+    puck.vy = 0;
     puck.trail = [];
+}
+
+// Anstoß: Puck aus der Mitte nach oben (-1) oder unten (1) spielen
+export function servePuck(serveDirY) {
+    centerPuck();
+    puck.vx = Math.random() * 4 - 2;
+    puck.vy = serveDirY * 4.5;
     game.lastHitter = serveDirY > 0 ? 2 : 1;
+}
+
+// Alles auf Anfang, für ein neues Match oder die Rückkehr ins Menü
+export function resetMatch() {
+    game.score1 = 0;
+    game.score2 = 0;
+    game.winner = 0;
+    game.goalBannerText = "";
+    game.goalBannerTimer = 0;
+    clearAllEffects();
+    resetPaddles();
+    centerPuck();
+}
+
+// Anzeigename: 1 = unten, 2 = oben
+export function playerName(number) {
+    if (modeSettings.opponent === "online") return number === 1 ? "Du" : "Gegner";
+    if (modeSettings.opponent === "bot" && number === 2) return "Bot";
+    return "Spieler " + number;
 }

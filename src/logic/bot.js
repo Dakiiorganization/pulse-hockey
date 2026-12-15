@@ -19,11 +19,6 @@ export function resetBotState() {
 }
 
 export function updateBot() {
-    if (modeSettings.opponent !== 'bot' || !game.started || game.winner || game.goalBannerTimer > 0) {
-        botState.unstuckTimer = 0;
-        return;
-    }
-
     let maxSpeed = 4.2;
     let reactionFrames = 10;
     let jitter = 22;

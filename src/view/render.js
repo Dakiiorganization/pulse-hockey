@@ -7,8 +7,21 @@ import { drawParticles } from "./particles.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
-canvas.width = FIELD_WIDTH;
-canvas.height = FIELD_HEIGHT;
+
+// Auf scharfen Displays mit mehr Pixeln zeichnen. Alle Koordinaten bleiben in
+// Spiel-Einheiten (360 x 640), das Canvas rechnet sie selbst um.
+const pixelScale = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
+canvas.width = FIELD_WIDTH * pixelScale;
+canvas.height = FIELD_HEIGHT * pixelScale;
+ctx.scale(pixelScale, pixelScale);
+
+// Position zwischen zwei Spielschritten (für flüssige Bewegung)
+function between(body, progress) {
+    return {
+        x: body.lastX + (body.x - body.lastX) * progress,
+        y: body.lastY + (body.y - body.lastY) * progress
+    };
+}
 
 function drawField() {
 
@@ -129,14 +142,14 @@ function drawItem() {
     ctx.restore();
 }
 
-function drawPaddle(paddle) {
+function drawPaddle(paddle, pos) {
     ctx.save();
     const grad = ctx.createRadialGradient(
-        paddle.x - paddle.radius * 0.25,
-        paddle.y - paddle.radius * 0.25,
+        pos.x - paddle.radius * 0.25,
+        pos.y - paddle.radius * 0.25,
         paddle.radius * 0.1,
-        paddle.x,
-        paddle.y,
+        pos.x,
+        pos.y,
         paddle.radius
     );
     grad.addColorStop(0, "#ffffff");
@@ -144,24 +157,24 @@ function drawPaddle(paddle) {
     grad.addColorStop(1, paddle.color);
 
     ctx.beginPath();
-    ctx.arc(paddle.x, paddle.y, paddle.radius, 0, Math.PI * 2);
+    ctx.arc(pos.x, pos.y, paddle.radius, 0, Math.PI * 2);
     ctx.fillStyle = grad;
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(paddle.x, paddle.y, paddle.radius * 0.44, 0, Math.PI * 2);
+    ctx.arc(pos.x, pos.y, paddle.radius * 0.44, 0, Math.PI * 2);
     ctx.fillStyle = "#0b0f1d";
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(paddle.x, paddle.y, paddle.radius * 0.2, 0, Math.PI * 2);
+    ctx.arc(pos.x, pos.y, paddle.radius * 0.2, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
     ctx.fill();
     ctx.restore();
 }
 
-function drawPuck() {
-    if (!game.started || game.goalBannerTimer > 0 || game.winner) return;
+function drawPuck(pos) {
+    if (game.phase === "menu" || game.phase === "over" || game.goalBannerTimer > 0) return;
 
     for (let i = 0; i < puck.trail.length; i++) {
         const t = puck.trail[i];
@@ -177,11 +190,11 @@ function drawPuck() {
 
     ctx.save();
     const grad = ctx.createRadialGradient(
-        puck.x - 4,
-        puck.y - 4,
+        pos.x - 4,
+        pos.y - 4,
         2,
-        puck.x,
-        puck.y,
+        pos.x,
+        pos.y,
         puck.radius
     );
     grad.addColorStop(0, "#ffe4f0");
@@ -189,12 +202,12 @@ function drawPuck() {
     grad.addColorStop(1, "#b80d57");
 
     ctx.beginPath();
-    ctx.arc(puck.x, puck.y, puck.radius, 0, Math.PI * 2);
+    ctx.arc(pos.x, pos.y, puck.radius, 0, Math.PI * 2);
     ctx.fillStyle = grad;
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(puck.x, puck.y, puck.radius - 3.5, 0, Math.PI * 2);
+    ctx.arc(pos.x, pos.y, puck.radius - 3.5, 0, Math.PI * 2);
     ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
@@ -202,7 +215,7 @@ function drawPuck() {
 }
 
 function drawOverlays() {
-    if (itemState.toastTimer > 0 && itemState.toastText && !game.winner) {
+    if (itemState.toastTimer > 0 && itemState.toastText && game.phase !== "over") {
         ctx.save();
         ctx.fillStyle = "rgba(244, 247, 255, 0.92)";
         ctx.font = "700 12px system-ui, sans-serif";
@@ -225,13 +238,15 @@ function drawOverlays() {
     }
 }
 
-export function render() {
+export function render(progress) {
     ctx.clearRect(0, 0, FIELD_WIDTH, FIELD_HEIGHT);
     drawField();
     drawItem();
-    drawPaddle(player1);
-    drawPaddle(player2);
-    drawPuck();
+    // Selbst gesteuerte Schläger folgen dem Finger ohne Verzögerung
+    const topIsLocal = modeSettings.opponent === "2p";
+    drawPaddle(player1, player1);
+    drawPaddle(player2, topIsLocal ? player2 : between(player2, progress));
+    drawPuck(between(puck, progress));
     drawParticles(ctx);
     drawOverlays();
 }
