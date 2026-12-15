@@ -1,4 +1,4 @@
-// AUFGABE: Bewegung von Schlägern und Puck, Banden, Schilde, Tore und Kollisionen.
+// Paddle and puck movement, walls, shields, goals and collisions.
 
 import { FIELD_WIDTH, FIELD_HEIGHT, GOAL_LEFT, GOAL_RIGHT } from "./config.js";
 import { game, puck, player1, player2 } from "./state.js";
@@ -15,8 +15,8 @@ export function movePaddle(paddle, targetX, targetY, isBottomPlayer) {
     paddle.y = Math.max(minY, Math.min(maxY, targetY));
 }
 
-// Merkt sich alle Positionen vor einem Schritt. Daraus berechnet die Darstellung
-// flüssige Zwischenbilder.
+// Remembers all positions before a step. The renderer uses them to draw
+// smooth in-between frames.
 export function rememberPositions() {
     for (const body of [puck, player1, player2]) {
         body.lastX = body.x;
@@ -24,7 +24,7 @@ export function rememberPositions() {
     }
 }
 
-// Geschwindigkeit der Schläger = Weg seit dem letzten Schritt
+// Paddle velocity = distance moved since the last step
 export function updatePaddleVelocity() {
     for (const paddle of [player1, player2]) {
         paddle.vx = paddle.x - paddle.prevX;
@@ -42,8 +42,8 @@ function limitPuckSpeed() {
     }
 }
 
-// px/py ist die Schlägerposition im aktuellen Teilschritt. firstContact ist nur beim
-// ersten Kontakt pro Schritt wahr, damit der Schwung nicht mehrfach übertragen wird.
+// px/py is the paddle position in the current sub-step. firstContact is only true for
+// the first contact per step, so momentum is not transferred more than once.
 function checkPaddleCollision(paddle, playerNumber, px, py, firstContact) {
     const dx = puck.x - px;
     const dy = puck.y - py;
@@ -53,13 +53,13 @@ function checkPaddleCollision(paddle, playerNumber, px, py, firstContact) {
 
     game.lastHitter = playerNumber;
 
-    // Puck aus dem Schläger herausschieben
+    // Push the puck out of the paddle
     const nx = dx / distance;
     const ny = dy / distance;
     puck.x = px + nx * minDist;
     puck.y = py + ny * minDist;
 
-    // Abprallen, falls sich beide aufeinander zubewegen
+    // Bounce if both are moving towards each other
     const approach = (puck.vx - paddle.vx) * nx + (puck.vy - paddle.vy) * ny;
     if (approach < 0) {
         const bounce = 1.6;
@@ -111,7 +111,7 @@ function checkShields() {
     }
 }
 
-// Torlinien: liefert 1 oder 2, wenn dieser Spieler ein Tor erzielt hat, sonst 0.
+// Goal lines: returns 1 or 2 if that player has scored, otherwise 0.
 function checkGoalLines() {
     const atTop = puck.y - puck.radius < 0;
     const atBottom = puck.y + puck.radius > FIELD_HEIGHT;
@@ -125,9 +125,9 @@ function checkGoalLines() {
     return 0;
 }
 
-// Bewegt den Puck einen Schritt weiter. Fällt ein Tor, wird onGoal(1 oder 2) aufgerufen.
-// Schnelle Bewegungen werden in kleine Teilschritte zerlegt. Sonst könnte ein schneller
-// Wischer den Puck überspringen, ohne ihn zu berühren.
+// Moves the puck by one step. Calls onGoal(1 or 2) when a goal is scored.
+// Fast movements are split into small sub-steps. Otherwise a fast swipe could
+// jump over the puck without touching it.
 export function movePuck(onGoal) {
     puck.trail.push({ x: puck.x, y: puck.y });
     if (puck.trail.length > 7) puck.trail.shift();

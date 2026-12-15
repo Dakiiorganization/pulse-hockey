@@ -1,5 +1,5 @@
-// AUFGABE: Der komplette Spielzustand (Punkte, Puck, Schläger, Items, Einstellungen)
-//          und die Funktionen, die ihn zurücksetzen.
+// The complete game state (score, puck, paddles, items, settings)
+// and the functions that reset it.
 
 import {
     FIELD_WIDTH,
@@ -33,7 +33,7 @@ export const game = {
     phase: "menu", // 'menu' | 'playing' | 'paused' | 'over'
     score1: 0,
     score2: 0,
-    winner: 0, // 0 = noch offen, sonst 1 (unten) oder 2 (oben)
+    winner: 0, // 0 = undecided, otherwise 1 (bottom) or 2 (top)
     goalBannerText: "",
     goalBannerTimer: 0,
     serveDirY: 1,
@@ -91,9 +91,7 @@ export const itemState = {
 };
 
 export function clearAllEffects() {
-    const list = [player1, player2];
-    for (let i = 0; i < list.length; i++) {
-        const p = list[i];
+    for (const p of [player1, player2]) {
         p.bigTimer = 0;
         p.miniTimer = 0;
         p.shieldTimer = 0;
@@ -104,28 +102,19 @@ export function clearAllEffects() {
     itemState.toastTimer = 0;
 }
 
-export function resetPaddles() {
-    player1.x = FIELD_WIDTH / 2;
-    player1.y = FIELD_HEIGHT - 90;
-    player1.prevX = player1.x;
-    player1.prevY = player1.y;
-    player1.vx = 0;
-    player1.vy = 0;
-
-    player2.x = FIELD_WIDTH / 2;
-    player2.y = 90;
-    player2.prevX = player2.x;
-    player2.prevY = player2.y;
-    player2.vx = 0;
-    player2.vy = 0;
-
-    for (const p of [player1, player2]) {
-        p.lastX = p.x;
-        p.lastY = p.y;
-    }
+function placePaddle(paddle, y) {
+    paddle.x = paddle.prevX = paddle.lastX = FIELD_WIDTH / 2;
+    paddle.y = paddle.prevY = paddle.lastY = y;
+    paddle.vx = 0;
+    paddle.vy = 0;
 }
 
-// Puck ruhend in die Mitte legen
+export function resetPaddles() {
+    placePaddle(player1, FIELD_HEIGHT - 90);
+    placePaddle(player2, 90);
+}
+
+// Places the puck at rest in the center
 export function centerPuck() {
     puck.x = puck.lastX = FIELD_WIDTH / 2;
     puck.y = puck.lastY = FIELD_HEIGHT / 2;
@@ -134,7 +123,7 @@ export function centerPuck() {
     puck.trail = [];
 }
 
-// Anstoß: Puck aus der Mitte nach oben (-1) oder unten (1) spielen
+// Serves the puck from the center, upwards (-1) or downwards (1)
 export function servePuck(serveDirY) {
     centerPuck();
     puck.vx = Math.random() * 4 - 2;
@@ -142,7 +131,7 @@ export function servePuck(serveDirY) {
     game.lastHitter = serveDirY > 0 ? 2 : 1;
 }
 
-// Alles auf Anfang, für ein neues Match oder die Rückkehr ins Menü
+// Resets everything for a new match or the return to the menu
 export function resetMatch() {
     game.score1 = 0;
     game.score2 = 0;
@@ -154,7 +143,7 @@ export function resetMatch() {
     centerPuck();
 }
 
-// Anzeigename: 1 = unten, 2 = oben
+// Display name: 1 = bottom, 2 = top
 export function playerName(number) {
     if (modeSettings.opponent === "online") return number === 1 ? "Du" : "Gegner";
     if (modeSettings.opponent === "bot" && number === 2) return "Bot";

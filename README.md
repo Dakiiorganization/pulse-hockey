@@ -52,6 +52,7 @@ Ein Doppelklick auf `index.html` reicht nicht, das Spiel braucht den lokalen Ser
 |---|---|
 | `npm run dev` | Startet das Spiel lokal. |
 | `npm test` | Führt die automatischen Tests aus. |
+| `npm run lint` | Prüft den Code auf typische Fehler. |
 | `npm run build` | Baut die fertige Version in den Ordner `dist`. |
 | `npm run preview` | Zeigt die gebaute Version lokal an. |
 
@@ -78,6 +79,7 @@ src/
   online/
     firebase.js       Räume in der Datenbank
     online.js         Abgleich zwischen beiden Spielern
+    validate.js       Prüft empfangene Daten
 tests/                Automatische Tests
 database.rules.json   Zugriffsregeln für die Datenbank
 ```
@@ -93,7 +95,7 @@ Bricht die Verbindung ab, wartet das Match, bis die Person wieder da ist. Nach e
 ## Änderungen veröffentlichen
 
 1. Erstelle einen Branch und committe deine Änderungen.
-2. Öffne einen Pull Request. GitHub führt Tests und Build automatisch aus.
+2. Öffne einen Pull Request. GitHub führt Code-Prüfung, Tests und Build automatisch aus.
 3. Nach dem Merge in `main` wird die Webseite automatisch aktualisiert. Den Fortschritt zeigt der Reiter „Actions“.
 
 ### Einmalige Einrichtung

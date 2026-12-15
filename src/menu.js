@@ -1,5 +1,5 @@
-// AUFGABE: Alles rund ums Spielfeld: Menü, Pause, Endstand, Punkte und Beschriftungen.
-//          Was beim Klicken passieren soll, übergibt main.js über bindMenu().
+// Everything around the field: menu, pause, final score, points and labels.
+// What happens on a click is passed in by main.js through bindMenu().
 
 import { STEPS_PER_SECOND } from "./logic/config.js";
 import { game, player1, player2, modeSettings, playerName, getActiveItemPool } from "./logic/state.js";
@@ -13,7 +13,7 @@ const backBtn = byId("menuBackBtn");
 const pauseBtn = byId("pauseBtn");
 const soundBtn = byId("soundBtn");
 
-let resumeOnStart = false; // Ist der Hauptknopf gerade "WEITER"?
+let resumeOnStart = false; // Does the main button currently say "WEITER"?
 
 function showOverlay({ title, sub, start, back, options, resume }) {
     byId("overlayTitle").textContent = title;
@@ -102,7 +102,7 @@ export function updateEffectBadges() {
     }
 }
 
-// Markiert in einer Knopfgruppe den ausgewählten Knopf
+// Highlights the selected button of a button group
 function markActive(buttons, selected) {
     for (const [value, id] of Object.entries(buttons)) {
         byId(id).classList.toggle("active", value === selected);
@@ -133,7 +133,7 @@ export function updateMenu() {
     soundBtn.classList.toggle("muted", !sound.enabled);
 }
 
-// Bei "Eigene Items" muss mindestens ein Item an sein
+// Custom item mode needs at least one enabled item
 export function ensureItemSelected() {
     if (modeSettings.mode === "custom" && getActiveItemPool().length === 0) {
         modeSettings.enabledItems.BIG = true;

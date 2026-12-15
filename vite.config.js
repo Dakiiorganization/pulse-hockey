@@ -1,8 +1,8 @@
-// Einstellungen für Vite (lokaler Server und Build).
+// Vite settings (local server and build).
 import { defineConfig } from "vite";
 
 export default defineConfig({
-    // Relative Pfade: So läuft derselbe Build lokal, unter
-    // github.io/pulse-hockey/ und später in einer App.
+    // Relative paths, so the same build works locally, under
+    // github.io/pulse-hockey/ and later inside an app.
     base: "./"
 });

@@ -1,9 +1,9 @@
-// AUFGABE: Sound-Effekte (Treffer, Bande, Item, Tor) über Web Audio
-//          sowie Ton-Status (an/aus).
+// Sound effects (hit, wall, item, goal) generated with Web Audio,
+// plus the sound on/off setting.
 export const sound = {
     enabled: true,
     ctx: null,
-    ensureContext: function() {
+    ensureContext() {
         if (!this.enabled) return null;
         try {
             if (!this.ctx) {
@@ -12,15 +12,15 @@ export const sound = {
                     this.ctx = new AudioCtx();
                 }
             }
-            if (this.ctx && this.ctx.state === 'suspended') {
+            if (this.ctx && this.ctx.state === "suspended") {
                 this.ctx.resume();
             }
-        } catch (err) {
+        } catch {
             this.ctx = null;
         }
         return this.ctx;
     },
-    playTone: function(freq, endFreq, duration, type, volume) {
+    playTone(freq, endFreq, duration, type, volume) {
         const audioCtx = this.ensureContext();
         if (!audioCtx) return;
 
@@ -29,7 +29,7 @@ export const sound = {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
 
-            osc.type = type || 'sine';
+            osc.type = type || "sine";
             osc.frequency.setValueAtTime(freq, now);
             if (endFreq !== null && endFreq !== undefined) {
                 osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
@@ -42,19 +42,21 @@ export const sound = {
             gain.connect(audioCtx.destination);
             osc.start(now);
             osc.stop(now + duration);
-        } catch (err) {}
+        } catch {
+            // Sound is optional, the game goes on without it
+        }
     },
-    hitPaddle: function(intensity) {
+    hitPaddle(intensity) {
         const clamped = Math.min(1.6, Math.max(0.7, intensity || 1));
-        this.playTone(220 * clamped, 120, 0.08, 'triangle', 0.09);
+        this.playTone(220 * clamped, 120, 0.08, "triangle", 0.09);
     },
-    hitWall: function() {
-        this.playTone(150, 95, 0.06, 'sine', 0.06);
+    hitWall() {
+        this.playTone(150, 95, 0.06, "sine", 0.06);
     },
-    pickupItem: function() {
-        this.playTone(520, 880, 0.14, 'sine', 0.08);
+    pickupItem() {
+        this.playTone(520, 880, 0.14, "sine", 0.08);
     },
-    goal: function() {
-        this.playTone(330, 660, 0.28, 'triangle', 0.11);
+    goal() {
+        this.playTone(330, 660, 0.28, "triangle", 0.11);
     }
 };

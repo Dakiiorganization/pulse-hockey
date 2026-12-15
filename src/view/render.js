@@ -1,5 +1,5 @@
-// AUFGABE: Zeichnet das Spielfeld mit allem, was darauf liegt, auf das Canvas.
-//          Diese Datei liest den Spielzustand nur, sie verändert ihn nie.
+// Draws the field and everything on it onto the canvas.
+// This file only reads the game state and never changes it.
 
 import { FIELD_WIDTH, FIELD_HEIGHT, GOAL_LEFT, GOAL_WIDTH } from "../logic/config.js";
 import { game, puck, player1, player2, itemState, modeSettings } from "../logic/state.js";
@@ -8,14 +8,14 @@ import { drawParticles } from "./particles.js";
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// Auf scharfen Displays mit mehr Pixeln zeichnen. Alle Koordinaten bleiben in
-// Spiel-Einheiten (360 x 640), das Canvas rechnet sie selbst um.
+// Use more pixels on sharp displays. All coordinates stay in game units
+// (360 x 640), the canvas converts them itself.
 const pixelScale = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
 canvas.width = FIELD_WIDTH * pixelScale;
 canvas.height = FIELD_HEIGHT * pixelScale;
 ctx.scale(pixelScale, pixelScale);
 
-// Position zwischen zwei Spielschritten (für flüssige Bewegung)
+// Position between two game steps (for smooth movement)
 function between(body, progress) {
     return {
         x: body.lastX + (body.x - body.lastX) * progress,
@@ -242,7 +242,7 @@ export function render(progress) {
     ctx.clearRect(0, 0, FIELD_WIDTH, FIELD_HEIGHT);
     drawField();
     drawItem();
-    // Selbst gesteuerte Schläger folgen dem Finger ohne Verzögerung
+    // Locally controlled paddles follow the finger without delay
     const topIsLocal = modeSettings.opponent === "2p";
     drawPaddle(player1, player1);
     drawPaddle(player2, topIsLocal ? player2 : between(player2, progress));

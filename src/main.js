@@ -1,5 +1,5 @@
-// AUFGABE: Startpunkt der App. Verbindet Menü, Eingaben, Spiellogik, Online-Modus
-//          und Darstellung und lässt das Spiel laufen.
+// Entry point. Connects menu, input, game logic, online mode and rendering
+// and keeps the game running.
 
 import { WINNING_SCORE, GOAL_BANNER_STEPS } from "./logic/config.js";
 import {
@@ -18,9 +18,9 @@ import { releaseInput } from "./input.js";
 import * as menu from "./menu.js";
 import * as online from "./online/online.js";
 
-// ---------- Match-Ablauf ----------
+// ---------- Match flow ----------
 
-// Räumt das Feld auf und blendet das Menü aus
+// Clears the field and hides the menu
 function enterMatch() {
     releaseInput();
     clearParticles();
@@ -36,7 +36,7 @@ function enterMatch() {
 function startMatch() {
     sound.ensureContext();
     if (modeSettings.opponent === "online" && !online.canStart()) {
-        // Den Grund zeigt das Hauptmenü an
+        // The main menu shows the reason
         if (game.phase !== "menu") {
             backToMenu();
             online.canStart();
@@ -67,13 +67,13 @@ function backToMenu() {
     online.sendState(true);
 }
 
-// Wird von der Physik aufgerufen: scorer 1 = unten, 2 = oben
+// Called by the physics: scorer 1 = bottom, 2 = top
 function registerGoal(scorer) {
     emit("goal", { scorer: scorer, x: puck.x, y: puck.y });
 
     if (scorer === 1) game.score1++;
     else game.score2++;
-    game.serveDirY = scorer === 1 ? -1 : 1; // Anstoß für den, der das Tor kassiert hat
+    game.serveDirY = scorer === 1 ? -1 : 1; // The player who conceded gets the puck
     menu.updateScore();
     clearAllEffects();
     menu.updateEffectBadges();
@@ -88,7 +88,7 @@ function registerGoal(scorer) {
     online.sendState(true);
 }
 
-// ---------- Töne, Partikel und Texte zu Ereignissen ----------
+// ---------- Sounds, particles and texts for events ----------
 
 on("hit", (e) => {
     sound.hitPaddle(e.speed / 10);
@@ -119,7 +119,7 @@ on("goal", (e) => {
     }
 });
 
-// ---------- Menü ----------
+// ---------- Menu ----------
 
 menu.bindMenu({
     onStart: startMatch,
@@ -146,7 +146,7 @@ menu.bindMenu({
 
 function pauseMatch() {
     if (game.phase !== "playing") return;
-    // Online gibt es keine echte Pause, der Gegner spielt ja weiter
+    // There is no real pause online, the opponent keeps playing
     if (modeSettings.opponent !== "online") game.phase = "paused";
     releaseInput();
     menu.showPause();
@@ -170,14 +170,14 @@ online.bindOnline({
     }
 });
 
-// App im Hintergrund: Finger vergessen und lokale Spiele pausieren
+// App in the background: forget all fingers and pause local games
 document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
     releaseInput();
     if (modeSettings.opponent !== "online") pauseMatch();
 });
 
-// ---------- Spielschritt und Game-Loop ----------
+// ---------- Game step and game loop ----------
 
 function step() {
     rememberPositions();
@@ -185,7 +185,7 @@ function step() {
     game.animPhase += 0.03;
     if (game.phase !== "playing") return;
 
-    // Der Gast rechnet nicht selbst, er zeigt den Stand vom Host
+    // The guest does not simulate, it only shows the state sent by the host
     if (online.isGuest()) {
         online.guestStep();
         menu.updateEffectBadges();
@@ -211,8 +211,9 @@ function step() {
 const frame = createLoop(step, render);
 
 function tick(now) {
-    frame(now);
+    // Request the next frame first, so a single error cannot stop the game for good
     requestAnimationFrame(tick);
+    frame(now);
 }
 
 backToMenu();

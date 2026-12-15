@@ -1,4 +1,4 @@
-// AUFGABE: Funken bei Treffern, Toren und Items (nur Optik, kein Einfluss aufs Spiel).
+// Sparks for hits, goals and items (visual only, no influence on the game).
 
 const particles = [];
 

@@ -1,6 +1,6 @@
-// AUFGABE: Kleiner "Briefkasten" zwischen Spiellogik und Rest der App.
-// Die Logik meldet nur, WAS passiert ist (z. B. "goal"). Töne, Partikel und später
-// z. B. Statistiken oder Achievements hören zu, ohne dass die Logik sie kennen muss.
+// Small event bus between the game logic and the rest of the app.
+// The logic only reports WHAT happened (e.g. "goal"). Sounds, particles and later
+// statistics or achievements can listen without the logic knowing about them.
 
 const listeners = {};
 

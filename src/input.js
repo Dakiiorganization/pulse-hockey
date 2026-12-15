@@ -1,4 +1,4 @@
-// AUFGABE: Touch- und Maussteuerung der Schläger.
+// Touch and mouse control of the paddles.
 
 import { FIELD_WIDTH, FIELD_HEIGHT } from "./logic/config.js";
 import { game, player1, player2, modeSettings } from "./logic/state.js";
@@ -7,7 +7,7 @@ import { movePaddle } from "./logic/physics.js";
 const canvas = document.getElementById("gameCanvas");
 let isMouseDown = false;
 
-// Bildschirm-Position in Spielfeld-Koordinaten umrechnen
+// Converts a screen position into field coordinates
 function getFieldPos(event) {
     const rect = canvas.getBoundingClientRect();
     return {
@@ -18,7 +18,7 @@ function getFieldPos(event) {
 
 const topIsHuman = () => modeSettings.opponent === "2p";
 
-// Vergisst alle Finger, z. B. bei Matchstart oder wenn die App in den Hintergrund geht.
+// Forgets all fingers, e.g. at match start or when the app goes to the background.
 export function releaseInput() {
     player1.touchId = null;
     player2.touchId = null;
@@ -49,7 +49,7 @@ canvas.addEventListener("touchmove", function(e) {
     }
 }, { passive: false });
 
-// touchcancel kommt statt touchend, wenn das System unterbricht (z. B. durch einen Anruf)
+// The system fires touchcancel instead of touchend when it interrupts (e.g. a call)
 for (const name of ["touchend", "touchcancel"]) {
     canvas.addEventListener(name, function(e) {
         for (const touch of e.changedTouches) {

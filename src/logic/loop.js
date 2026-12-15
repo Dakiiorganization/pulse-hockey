@@ -1,14 +1,14 @@
-// AUFGABE: Gleiches Spieltempo auf jedem Bildschirm.
-// Bildschirme zeichnen je nach Gerät 60, 90 oder 120 Bilder pro Sekunde. Die Spiellogik
-// läuft trotzdem immer mit genau 60 Schritten pro Sekunde.
+// Keeps the game speed identical on every screen.
+// Depending on the device, screens draw 60, 90 or 120 frames per second.
+// The game logic always runs at exactly 60 steps per second.
 
 import { STEPS_PER_SECOND } from "./config.js";
 
 const STEP_MS = 1000 / STEPS_PER_SECOND;
-const MAX_FRAME_MS = 100; // nach einer Unterbrechung nicht alles auf einmal nachholen
+const MAX_FRAME_MS = 100; // do not catch up on everything after an interruption
 
-// step() rechnet einen Spielschritt. draw(progress) zeichnet ein Bild; progress (0 bis 1)
-// sagt, wie weit wir zwischen dem letzten und dem nächsten Schritt sind.
+// step() computes one game step. draw(progress) draws one frame; progress (0 to 1)
+// tells how far we are between the last step and the next one.
 export function createLoop(step, draw) {
     let last = null;
     let pending = 0;

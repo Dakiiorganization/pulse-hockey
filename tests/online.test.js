@@ -1,7 +1,7 @@
-// Tests für den Online-Modus mit einer nachgebauten Datenbank (ohne Internet).
+// Tests for the online mode with a fake database (no internet needed).
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { game, puck, player1, player2, modeSettings, resetMatch } from "../src/logic/state.js";
+import { game, puck, player1, player2, itemState, modeSettings, resetMatch } from "../src/logic/state.js";
 import * as online from "../src/online/online.js";
 
 let sent, receive, status, calls, failWith;
@@ -51,7 +51,7 @@ async function startAsHost() {
     online.matchStarted();
 }
 
-test("Start erst, wenn ein Gegner da ist", async () => {
+test("The match can only start once an opponent has joined", async () => {
     assert.equal(online.canStart(), false);
     await online.createRoom();
     assert.equal(online.canStart(), false);
@@ -59,7 +59,7 @@ test("Start erst, wenn ein Gegner da ist", async () => {
     assert.equal(online.canStart(), true);
 });
 
-test("Der Host schickt das Spielende sofort, auch direkt nach einer Nachricht", async () => {
+test("The host sends the match end immediately, even right after another message", async () => {
     await startAsHost();
     online.sendState(true);
     Object.assign(game, { phase: "over", winner: 1, score1: 7 });
@@ -68,7 +68,7 @@ test("Der Host schickt das Spielende sofort, auch direkt nach einer Nachricht", 
     assert.equal(sent.at(-1).score1, 7);
 });
 
-test("Der Gast sieht alles gespiegelt", async () => {
+test("The guest sees everything mirrored", async () => {
     await online.joinRoom("1234");
     receive(hostData({ score1: 2, effects: [300, 0, 0, 0, 0, 200], item: { id: "BIG", x: 60, y: 300 } }));
     online.guestStep();
@@ -77,7 +77,7 @@ test("Der Gast sieht alles gespiegelt", async () => {
     assert.ok(puck.x > 180 && puck.y > 320);
 });
 
-test("Spielende und Revanche kommen beim Gast an", async () => {
+test("Match end and rematch reach the guest", async () => {
     await online.joinRoom("1234");
     receive(hostData());
     receive(hostData({ phase: "over", winner: 1, score1: 7 }));
@@ -87,14 +87,14 @@ test("Spielende und Revanche kommen beim Gast an", async () => {
     assert.equal(game.score2, 0);
 });
 
-test("Verbindungsabbruch unterbricht das Match bis zur Rückkehr", async () => {
+test("A lost connection pauses the match until the opponent returns", async () => {
     await startAsHost();
     receive({ createdAt: 1, guestOnline: false });
     receive({ createdAt: 1, guestOnline: true });
     assert.deepEqual(calls, ["lost", "back"]);
 });
 
-test("Geschlossener Raum führt zurück ins Menü", async () => {
+test("A closed room leads back to the menu", async () => {
     await online.joinRoom("1234");
     receive(hostData());
     receive(null);
@@ -103,11 +103,29 @@ test("Geschlossener Raum führt zurück ins Menü", async () => {
     assert.match(status, /geschlossen/);
 });
 
-test("Fehler werden verständlich angezeigt", async () => {
+test("Errors are shown in plain language", async () => {
     await online.joinRoom("12");
     assert.match(status, /4-stellig/);
     failWith = new Error("PERMISSION_DENIED");
     await online.createRoom();
     assert.equal(status, "Online-Dienst nicht erreichbar.");
     assert.equal(online.isHost(), false);
+});
+
+test("Broken or hostile data from the database is ignored", async () => {
+    await online.joinRoom("1234");
+    receive(hostData({ item: { id: "XXX", x: 1, y: 1 }, effects: null, counters: null, pickup: "x" }));
+    assert.equal(itemState.activeItem, null);
+    for (const bad of [{ puck: null }, { p1: { x: "a", y: 1 } }, { phase: "hack" }, { matchId: {} }]) {
+        receive(hostData(bad));
+    }
+    receive(hostData({ puck: { x: 1e9, y: -1e9, vx: "x", vy: 1e9 }, score1: 999 }));
+    online.guestStep();
+    assert.ok(Number.isFinite(puck.x) && Number.isFinite(puck.y));
+    assert.equal(game.score2, 7);
+
+    await startAsHost();
+    receive({ createdAt: 1, guestOnline: true, p2: { x: "a" } });
+    online.hostStep();
+    assert.ok(Number.isFinite(player2.x) && Number.isFinite(player2.y));
 });

@@ -1,4 +1,4 @@
-// AUFGABE: Items erscheinen lassen, einsammeln und ihre Wirkung starten und beenden.
+// Spawns items, handles pickups, and starts and ends their effects.
 
 import {
     FIELD_WIDTH,
@@ -6,6 +6,7 @@ import {
     BASE_PADDLE_RADIUS,
     BIG_PADDLE_RADIUS,
     MINI_PADDLE_RADIUS,
+    ITEM_RADIUS,
     EFFECT_STEPS,
     NEXT_ITEM_STEPS,
     TOAST_STEPS
@@ -26,7 +27,7 @@ export function spawnItem() {
     itemState.activeItem = {
         x: x,
         y: y,
-        radius: 18,
+        radius: ITEM_RADIUS,
         type: type
     };
 }
@@ -44,7 +45,7 @@ export function applyItem(type) {
     } else if (type.id === "SHIELD") {
         owner.shieldTimer = EFFECT_STEPS;
     } else if (type.id === "SPEED") {
-        // 55 % schneller, aber mindestens Tempo 9 und höchstens das Tempolimit
+        // 55 % faster, but at least speed 9 and never above the speed limit
         const speed = Math.hypot(puck.vx, puck.vy) || 1;
         const target = Math.min(puck.maxSpeed, Math.max(9, speed * 1.55));
         puck.vx = (puck.vx / speed) * target;
@@ -55,7 +56,7 @@ export function applyItem(type) {
     emit("item", { type: type, owner: game.lastHitter, x: puck.x, y: puck.y });
 }
 
-// Zählt laufende Effekte herunter und passt die Schlägergrößen an.
+// Counts down active effects and adjusts the paddle sizes.
 export function updateEffects() {
     for (const player of [player1, player2]) {
         if (player.bigTimer > 0) player.bigTimer--;
@@ -66,7 +67,7 @@ export function updateEffects() {
         else if (player.miniTimer > 0) player.radius = MINI_PADDLE_RADIUS;
         else player.radius = BASE_PADDLE_RADIUS;
 
-        // Ein gewachsener Schläger darf nicht über den Rand ragen
+        // A paddle that has grown must not stick out of the field
         movePaddle(player, player.x, player.y, player === player1);
     }
 

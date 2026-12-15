@@ -1,6 +1,6 @@
-// AUFGABE: Feste Spielwerte an einer Stelle. Hier lässt sich das Spielgefühl anpassen.
+// All fixed game values in one place. Change them to tune how the game feels.
 
-// Größe des Spielfelds in Spiel-Einheiten (unabhängig von der Bildschirmgröße)
+// Field size in game units (independent of the screen size)
 export const FIELD_WIDTH = 360;
 export const FIELD_HEIGHT = 640;
 
@@ -10,12 +10,14 @@ export const GOAL_WIDTH = 130;
 export const GOAL_LEFT = FIELD_WIDTH / 2 - GOAL_WIDTH / 2;
 export const GOAL_RIGHT = FIELD_WIDTH / 2 + GOAL_WIDTH / 2;
 
-// Schlägergrößen: normal, mit Item "Riesen-Schläger", mit Item "Gegner Mini"
+// Paddle sizes: normal, with the BIG item, with the MINI item
 export const BASE_PADDLE_RADIUS = 28;
 export const BIG_PADDLE_RADIUS = 40;
 export const MINI_PADDLE_RADIUS = 18;
 
-// Alle Zeiten im Spiel zählen in Schritten. 60 Schritte = 1 Sekunde.
+export const ITEM_RADIUS = 18;
+
+// All durations are counted in steps. 60 steps = 1 second.
 export const STEPS_PER_SECOND = 60;
 export const EFFECT_STEPS = 480;
 export const GOAL_BANNER_STEPS = 60;

@@ -1,8 +1,15 @@
-// AUFGABE: Bot-Steuerung für den oberen Schläger, Schwierigkeitsgrade
-//          sowie Ausweich- und Befreiungslogik (z. B. bei Ecken).
+// Controls the upper paddle: difficulty levels, positioning
+// and freeing the puck when it is stuck in a corner.
 import { FIELD_WIDTH, FIELD_HEIGHT } from "./config.js";
 import { game, puck, player2 as paddle, modeSettings } from "./state.js";
 import { movePaddle } from "./physics.js";
+
+// reactionSteps: pause between two decisions, jitter: how inaccurately the bot aims
+const DIFFICULTIES = {
+    easy: { maxSpeed: 2.7, reactionSteps: 18, jitter: 38 },
+    medium: { maxSpeed: 4.2, reactionSteps: 10, jitter: 22 },
+    hard: { maxSpeed: 6.0, reactionSteps: 5, jitter: 9 }
+};
 
 const botState = {
     targetX: 180,
@@ -19,19 +26,7 @@ export function resetBotState() {
 }
 
 export function updateBot() {
-    let maxSpeed = 4.2;
-    let reactionFrames = 10;
-    let jitter = 22;
-
-    if (modeSettings.botDifficulty === 'easy') {
-        maxSpeed = 2.7;
-        reactionFrames = 18;
-        jitter = 38;
-    } else if (modeSettings.botDifficulty === 'hard') {
-        maxSpeed = 6.0;
-        reactionFrames = 5;
-        jitter = 9;
-    }
+    const { maxSpeed, reactionSteps, jitter } = DIFFICULTIES[modeSettings.botDifficulty];
 
     const puckInTopCorner = puck.y < 70 && (puck.x < 60 || puck.x > FIELD_WIDTH - 60);
     if (puckInTopCorner && botState.unstuckTimer <= 0) {
@@ -45,7 +40,7 @@ export function updateBot() {
     } else {
         botState.decisionTimer--;
         if (botState.decisionTimer <= 0) {
-            botState.decisionTimer = reactionFrames;
+            botState.decisionTimer = reactionSteps;
 
             if (puck.y < FIELD_HEIGHT * 0.56) {
                 const aimOffset = (Math.random() - 0.5) * jitter;

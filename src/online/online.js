@@ -1,35 +1,36 @@
-// AUFGABE: Online-Modus. Der Host rechnet das Spiel und schickt den Stand, der Gast zeigt
-//          ihn an und schickt nur seine Schlägerposition zurück.
+// Online mode. The host simulates the game and sends its state. The guest displays it
+// and only sends back the position of its own paddle.
 //
-// Beide sehen sich selbst unten. Im Raum gilt immer die Sicht des Hosts, der Gast dreht
-// deshalb alle Positionen um 180 Grad und vertauscht Spieler 1 und 2.
+// Both players see themselves at the bottom. The room always stores the host's view,
+// so the guest rotates all positions by 180 degrees and swaps players 1 and 2.
 
-import { FIELD_WIDTH, FIELD_HEIGHT, GOAL_BANNER_STEPS, TOAST_STEPS, ITEM_TYPES } from "../logic/config.js";
+import { FIELD_WIDTH, FIELD_HEIGHT, ITEM_RADIUS, GOAL_BANNER_STEPS, TOAST_STEPS } from "../logic/config.js";
 import { modeSettings, game, puck, player1, player2, itemState } from "../logic/state.js";
 import { movePaddle } from "../logic/physics.js";
 import { updateEffects } from "../logic/items.js";
 import { on, emit } from "../logic/events.js";
+import { parsePoint, parseHostState } from "./validate.js";
 
-const SEND_EVERY_STEPS = 2; // 60 Schritte pro Sekunde, also 30 Nachrichten
+const SEND_EVERY_STEPS = 2; // 60 steps per second, so 30 messages per second
 
 let actions = {};
-let backend = null; // firebase.js, wird erst bei Bedarf geladen
+let backend = null; // firebase.js, only loaded when needed
 let loadBackend = () => import("./firebase.js");
 
 let role = null; // 'host' | 'guest'
 let roomCode = "";
 let opponentOnline = false;
 let matchId = 0;
-let attempt = 0; // erkennt, ob während des Verbindens abgebrochen wurde
+let attempt = 0; // detects whether connecting was cancelled in the meantime
 let connecting = false;
 let stepsSinceSend = 0;
 
-let remotePaddle = null; // zuletzt empfangene Position des Gegners
+let remotePaddle = null; // last received position of the opponent
 let remotePuck = null;
 let sentPaddle = null;
 
-// Zähler statt einzelner Ereignisse: So geht auch dann nichts verloren,
-// wenn eine Nachricht übersprungen wird.
+// Counters instead of single events: nothing gets lost
+// even if a message is skipped.
 const counters = { hit: 0, wall: 0, shield: 0, item: 0 };
 let seenCounters = null;
 let lastPickup = null;
@@ -39,13 +40,13 @@ const mirror = (pos) => ({ x: FIELD_WIDTH - pos.x, y: FIELD_HEIGHT - pos.y });
 export const isGuest = () => role === "guest";
 export const isHost = () => role === "host";
 
-// Verbindet den Online-Modus mit main.js. Tests können eine eigene Datenbank übergeben.
+// Connects the online mode to main.js. Tests can pass in their own database.
 export function bindOnline(newActions, newLoadBackend) {
     actions = newActions;
     if (newLoadBackend) loadBackend = newLoadBackend;
 }
 
-// ---------- Räume ----------
+// ---------- Rooms ----------
 
 function showRoomStatus() {
     if (isGuest()) actions.onStatus("Raum " + roomCode + " · Warte auf Start durch den Host...");
@@ -54,7 +55,10 @@ function showRoomStatus() {
 }
 
 async function connect(message, openRoom) {
-    if (connecting) return;
+    if (connecting) {
+        actions.onStatus("Einen Moment, die letzte Anfrage läuft noch...");
+        return;
+    }
     leave();
     const thisAttempt = attempt;
     connecting = true;
@@ -62,7 +66,7 @@ async function connect(message, openRoom) {
     try {
         backend = await loadBackend();
         await openRoom();
-        if (thisAttempt !== attempt) backend.leaveRoom(); // inzwischen abgebrochen
+        if (thisAttempt !== attempt) backend.leaveRoom(); // cancelled in the meantime
     } catch (err) {
         if (thisAttempt === attempt) {
             role = null;
@@ -115,7 +119,7 @@ export function leave(roomExists = true) {
     actions.onStatus("");
 }
 
-// "Match beenden": Der Host behält den Raum, der Gast verlässt ihn.
+// Ending a match: the host keeps the room, the guest leaves it.
 export function leaveMatch() {
     if (isGuest()) leave();
 }
@@ -128,7 +132,7 @@ export function canStart() {
     return false;
 }
 
-// ---------- Empfangen ----------
+// ---------- Receiving ----------
 
 function receive(newRole, data) {
     role = newRole;
@@ -147,10 +151,11 @@ function receive(newRole, data) {
     }
 
     if (isHost()) {
-        if (data.p2) remotePaddle = data.p2;
+        remotePaddle = parsePoint(data.p2) ?? remotePaddle;
         if (game.phase === "menu" && roomCode) showRoomStatus();
     } else {
-        applyHostState(data);
+        const state = parseHostState(data);
+        if (state) applyHostState(state);
     }
 }
 
@@ -185,7 +190,7 @@ function applyHostState(data) {
 
     const item = data.item;
     itemState.activeItem = item
-        ? { ...mirror(item), radius: 18, type: ITEM_TYPES.find((type) => type.id === item.id) }
+        ? { ...mirror(item), radius: ITEM_RADIUS, type: item.type }
         : null;
 
     replayEvents(data);
@@ -196,7 +201,7 @@ function applyHostState(data) {
     }
 }
 
-// Löst beim Gast dieselben Töne und Effekte aus wie beim Host
+// Triggers the same sounds and effects for the guest as for the host
 function replayEvents(data) {
     const isNew = (name) => data.counters[name] !== seenCounters[name];
     const at = { x: remotePuck.x, y: remotePuck.y };
@@ -212,7 +217,7 @@ function replayEvents(data) {
         emit("item", {
             ...at,
             owner: 3 - data.pickup.owner,
-            type: ITEM_TYPES.find((type) => type.id === data.pickup.id)
+            type: data.pickup.type
         });
     }
     seenCounters = { ...data.counters };
@@ -227,7 +232,7 @@ function replayEvents(data) {
     game.goalBannerTimer = data.banner ? GOAL_BANNER_STEPS : 0;
 }
 
-// ---------- Senden ----------
+// ---------- Sending ----------
 
 for (const name of Object.keys(counters)) {
     on(name, (e) => {
@@ -241,7 +246,7 @@ function hostState() {
     const item = itemState.activeItem;
     return {
         matchId: matchId,
-        // Eine Unterbrechung ist für den Gast weiterhin ein laufendes Match
+        // For the guest, an interruption still counts as a running match
         phase: game.phase === "paused" ? "playing" : game.phase,
         winner: game.winner,
         score1: game.score1,
@@ -259,8 +264,8 @@ function hostState() {
     };
 }
 
-// force = true sendet sofort. Nötig bei Start, Tor und Spielende, denn danach kommt
-// eventuell keine weitere Nachricht mehr.
+// force = true sends immediately. Needed for start, goal and match end, because
+// there may be no further message afterwards.
 export function sendState(force) {
     if (!isHost()) return;
     stepsSinceSend++;
@@ -276,9 +281,9 @@ export function matchStarted() {
     backend.send({ ...hostState(), p2: { x: player2.x, y: player2.y } });
 }
 
-// ---------- Pro Spielschritt ----------
+// ---------- Per game step ----------
 
-// Der Gegner kommt in Sprüngen an. Wir gleiten pro Schritt die halbe Strecke hinterher.
+// The opponent arrives in jumps, so we glide half of the remaining distance per step.
 function followRemotePaddle() {
     if (!remotePaddle) return;
     movePaddle(
@@ -298,14 +303,14 @@ export function guestStep() {
     followRemotePaddle();
 
     if (remotePuck) {
-        // Zwischen zwei Nachrichten den Puck selbst weiterrollen lassen
+        // Let the puck roll on by itself between two messages
         const r = puck.radius;
         remotePuck.x = Math.max(r, Math.min(FIELD_WIDTH - r, remotePuck.x + remotePuck.vx));
         remotePuck.y = Math.max(r, Math.min(FIELD_HEIGHT - r, remotePuck.y + remotePuck.vy));
 
         const dx = remotePuck.x - puck.x;
         const dy = remotePuck.y - puck.y;
-        if (Math.hypot(dx, dy) > 150) { // z. B. nach einem Tor: direkt springen
+        if (Math.hypot(dx, dy) > 150) { // e.g. after a goal: jump directly
             puck.x = puck.lastX = remotePuck.x;
             puck.y = puck.lastY = remotePuck.y;
             puck.trail = [];

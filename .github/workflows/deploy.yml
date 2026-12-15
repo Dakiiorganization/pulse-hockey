@@ -1,7 +1,7 @@
-# Testet und baut das Spiel bei jedem Push und Pull Request.
-# Nur Änderungen auf "main" werden auf GitHub Pages veröffentlicht.
-# Einmalig nötig: Settings > Pages > Source > "GitHub Actions"
-name: Testen und veröffentlichen
+# Lints, tests and builds the game on every pull request and push to "main".
+# Only changes on "main" are published to GitHub Pages.
+# One-time setup: Settings > Pages > Source > "GitHub Actions"
+name: Test and deploy
 
 on:
   push:
@@ -15,13 +15,17 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - run: npm run build
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -33,6 +37,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
