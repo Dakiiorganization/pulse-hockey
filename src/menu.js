@@ -55,6 +55,14 @@ export function showPause() {
     });
 }
 
+export function showConnectionLost() {
+    showOverlay({
+        title: "GEGNER GETRENNT",
+        sub: "Warte, ob er zurückkommt. Das Match geht dann von selbst weiter.",
+        back: "Match beenden"
+    });
+}
+
 export function showGameOver(canRestart) {
     const online = modeSettings.opponent === "online";
     showOverlay({

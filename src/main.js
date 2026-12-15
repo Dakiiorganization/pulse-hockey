@@ -35,7 +35,14 @@ function enterMatch() {
 
 function startMatch() {
     sound.ensureContext();
-    if (modeSettings.opponent === "online" && !online.canStart()) return;
+    if (modeSettings.opponent === "online" && !online.canStart()) {
+        // Den Grund zeigt das Hauptmenü an
+        if (game.phase !== "menu") {
+            backToMenu();
+            online.canStart();
+        }
+        return;
+    }
     menu.ensureItemSelected();
     enterMatch();
     servePuck(Math.random() < 0.5 ? 1 : -1);
@@ -57,6 +64,7 @@ function backToMenu() {
     menu.updateEffectBadges();
     menu.updateMenu();
     menu.showMainMenu();
+    online.sendState(true);
 }
 
 // Wird von der Physik aufgerufen: scorer 1 = unten, 2 = oben
@@ -144,7 +152,23 @@ function pauseMatch() {
     menu.showPause();
 }
 
-online.bindOnline({ onMatchStart: enterMatch, onMatchEnd: endMatch, onReturnToMenu: backToMenu });
+online.bindOnline({
+    onStatus: menu.setOnlineStatus,
+    onRoomCode: menu.setRoomCode,
+    onScore: menu.updateScore,
+    onMatchStart: enterMatch,
+    onMatchEnd: endMatch,
+    onReturnToMenu: backToMenu,
+    onConnectionLost() {
+        game.phase = "paused";
+        releaseInput();
+        menu.showConnectionLost();
+    },
+    onConnectionBack() {
+        game.phase = "playing";
+        menu.hideOverlay();
+    }
+});
 
 // App im Hintergrund: Finger vergessen und lokale Spiele pausieren
 document.addEventListener("visibilitychange", () => {

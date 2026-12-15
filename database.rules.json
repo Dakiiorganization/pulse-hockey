@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[0-9]{4}$/)",
+        ".write": "$code.matches(/^[0-9]{4}$/)",
+        ".validate": "newData.child('createdAt').isNumber() && newData.child('hostOnline').isBoolean() && newData.child('guestOnline').isBoolean()",
+        "createdAt": { ".validate": "newData.val() <= now + 600000" },
+        "hostOnline": { ".validate": "newData.isBoolean()" },
+        "guestOnline": { ".validate": "newData.isBoolean()" },
+        "matchId": { ".validate": "newData.isNumber()" },
+        "phase": { ".validate": "newData.isString() && newData.val().length < 10" },
+        "winner": { ".validate": "newData.isNumber()" },
+        "score1": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+        "score2": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+        "banner": { ".validate": "newData.isBoolean()" },
+        "p1": { "$axis": { ".validate": "newData.isNumber()" } },
+        "p2": { "$axis": { ".validate": "newData.isNumber()" } },
+        "puck": { "$value": { ".validate": "newData.isNumber()" } },
+        "effects": { "$index": { ".validate": "newData.isNumber()" } },
+        "item": { "$value": { ".validate": "newData.isNumber() || (newData.isString() && newData.val().length < 10)" } },
+        "counters": { "$name": { ".validate": "newData.isNumber()" } },
+        "pickup": { "$value": { ".validate": "newData.isNumber() || (newData.isString() && newData.val().length < 10)" } },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
