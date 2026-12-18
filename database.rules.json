@@ -1,0 +1,53 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[0-9]{4}$/)",
+        ".write": "$code.matches(/^[0-9]{4}$/)",
+        ".validate": "newData.hasChildren(['createdAt', 'hostOnline', 'guestOnline'])",
+        "createdAt": { ".validate": "newData.isNumber() && (newData.val() === data.val() || (newData.val() <= now && newData.val() > now - 60000 && (!data.exists() || data.val() < now - 3500000)))" },
+        "hostOnline": { ".validate": "newData.isBoolean()" },
+        "guestOnline": { ".validate": "newData.isBoolean()" },
+        "matchId": { ".validate": "newData.isNumber()" },
+        "phase": { ".validate": "newData.val() === 'menu' || newData.val() === 'playing' || newData.val() === 'over'" },
+        "winner": { ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2" },
+        "score1": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+        "score2": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+        "banner": { ".validate": "newData.isBoolean()" },
+        "p1": {
+          "x": { ".validate": "newData.isNumber()" },
+          "y": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "p2": {
+          "x": { ".validate": "newData.isNumber()" },
+          "y": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "puck": {
+          "x": { ".validate": "newData.isNumber()" },
+          "y": { ".validate": "newData.isNumber()" },
+          "vx": { ".validate": "newData.isNumber()" },
+          "vy": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "effects": { "$index": { ".validate": "$index.matches(/^[0-5]$/) && newData.isNumber()" } },
+        "item": {
+          "id": { ".validate": "newData.isString() && newData.val().matches(/^(BIG|MINI|SHIELD|SPEED)$/)" },
+          "x": { ".validate": "newData.isNumber()" },
+          "y": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "counters": { "$name": { ".validate": "$name.matches(/^(hit|wall|shield|item)$/) && newData.isNumber()" } },
+        "pickup": {
+          "id": { ".validate": "newData.isString() && newData.val().matches(/^(BIG|MINI|SHIELD|SPEED)$/)" },
+          "owner": { ".validate": "newData.val() === 1 || newData.val() === 2" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

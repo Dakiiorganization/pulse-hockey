@@ -1,15 +1,11 @@
-<!--
-  DATEI: index.html
-  AUFGABE: Grundgerüst der App (Score-Leisten, Spielfeld-Canvas, Menü-Overlay)
-           sowie das Einbinden von style.css und den JavaScript-Dateien.
--->
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2300e5ff'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%230b0f1d'/%3E%3C/svg%3E">
     <title>Pulse Hockey</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
 
@@ -32,52 +28,54 @@
                     Wähle Gegner und Item-Modus. Erste 7 Tore gewinnen.
                 </div>
 
-                <div class="section-caption">Gegner</div>
-                <div class="mode-group">
-                    <button type="button" id="opponent2pBtn" class="mode-btn active">2 Spieler</button>
-                    <button type="button" id="opponentBotBtn" class="mode-btn">Gegen Bot</button>
-                    <button type="button" id="opponentOnlineBtn" class="mode-btn">Online</button>
-                </div>
-
-                <div id="onlineBox" style="display: none; width: 100%; max-width: 300px; margin-bottom: 10px;">
-                    <div style="display: flex; gap: 6px; margin-bottom: 6px;">
-                        <button type="button" id="createRoomBtn" class="mode-btn" style="flex: 1;">Raum erstellen</button>
-                        <input id="roomCodeInput" type="text" maxlength="4" placeholder="Code" style="width: 72px; text-align: center; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff; font-weight: 700;">
-                        <button type="button" id="joinRoomBtn" class="mode-btn">Beitreten</button>
+                <div id="menuOptions" class="menu-options">
+                    <div class="section-caption">Gegner</div>
+                    <div class="mode-group">
+                        <button type="button" id="opponent2pBtn" class="mode-btn active">2 Spieler</button>
+                        <button type="button" id="opponentBotBtn" class="mode-btn">Gegen Bot</button>
+                        <button type="button" id="opponentOnlineBtn" class="mode-btn">Online</button>
                     </div>
-                    <div id="onlineStatusText" style="font-size: 11px; color: #00e5ff; min-height: 16px;"></div>
-                </div>
 
-                <div id="botDiffRow" class="bot-diff-row">
-                    <button type="button" id="diffEasyBtn" class="mode-btn">Locker</button>
-                    <button type="button" id="diffMedBtn" class="mode-btn active">Normal</button>
-                    <button type="button" id="diffHardBtn" class="mode-btn">Stark</button>
-                </div>
+                    <div id="onlineBox" class="online-box">
+                        <div class="online-row">
+                            <button type="button" id="createRoomBtn" class="mode-btn">Raum erstellen</button>
+                            <input id="roomCodeInput" class="room-code" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Code" aria-label="Raum-Code">
+                            <button type="button" id="joinRoomBtn" class="mode-btn">Beitreten</button>
+                        </div>
+                        <div id="onlineStatusText" class="online-status"></div>
+                    </div>
 
-                <div class="section-caption">Items</div>
-                <div class="mode-group">
-                    <button type="button" id="modeClassicBtn" class="mode-btn">Konventionell</button>
-                    <button type="button" id="modeAllBtn" class="mode-btn active">Alle Items</button>
-                    <button type="button" id="modeCustomBtn" class="mode-btn">Eigene Items</button>
-                </div>
+                    <div id="botDiffRow" class="bot-diff-row">
+                        <button type="button" id="diffEasyBtn" class="mode-btn">Locker</button>
+                        <button type="button" id="diffMedBtn" class="mode-btn active">Normal</button>
+                        <button type="button" id="diffHardBtn" class="mode-btn">Stark</button>
+                    </div>
 
-                <div id="itemPicker" class="item-picker">
-                    <button type="button" class="item-chip selected" data-item="BIG">
-                        <span>+ Riesen-Schläger</span>
-                        <span id="check-BIG">AN</span>
-                    </button>
-                    <button type="button" class="item-chip selected" data-item="MINI">
-                        <span>- Gegner Mini</span>
-                        <span id="check-MINI">AN</span>
-                    </button>
-                    <button type="button" class="item-chip selected" data-item="SHIELD">
-                        <span>S Tor-Schild</span>
-                        <span id="check-SHIELD">AN</span>
-                    </button>
-                    <button type="button" class="item-chip selected" data-item="SPEED">
-                        <span>! Turbo-Puck</span>
-                        <span id="check-SPEED">AN</span>
-                    </button>
+                    <div class="section-caption">Items</div>
+                    <div class="mode-group">
+                        <button type="button" id="modeClassicBtn" class="mode-btn">Konventionell</button>
+                        <button type="button" id="modeAllBtn" class="mode-btn active">Alle Items</button>
+                        <button type="button" id="modeCustomBtn" class="mode-btn">Eigene Items</button>
+                    </div>
+
+                    <div id="itemPicker" class="item-picker">
+                        <button type="button" class="item-chip selected" data-item="BIG">
+                            <span>+ Riesen-Schläger</span>
+                            <span id="check-BIG">AN</span>
+                        </button>
+                        <button type="button" class="item-chip selected" data-item="MINI">
+                            <span>- Gegner Mini</span>
+                            <span id="check-MINI">AN</span>
+                        </button>
+                        <button type="button" class="item-chip selected" data-item="SHIELD">
+                            <span>S Tor-Schild</span>
+                            <span id="check-SHIELD">AN</span>
+                        </button>
+                        <button type="button" class="item-chip selected" data-item="SPEED">
+                            <span>! Turbo-Puck</span>
+                            <span id="check-SPEED">AN</span>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="button" id="startBtn" class="primary-btn">SPIEL STARTEN</button>
@@ -87,18 +85,17 @@
 
         <div class="score-bar bottom">
             <div class="player-info">
-                <span class="player-label">Spieler 1</span>
+                <span id="bottomPlayerLabel" class="player-label">Spieler 1</span>
                 <span id="effect1Badge" class="active-effect"></span>
             </div>
             <div class="score-right">
                 <span id="score1Text" class="score-value">0</span>
+                <button type="button" id="pauseBtn" class="sound-btn" style="display: none;">PAUSE</button>
                 <button type="button" id="soundBtn" class="sound-btn">TON AN</button>
             </div>
         </div>
     </div>
 
-    <script src="js/sound.js"></script>
-    <script src="js/bot.js"></script>
-    <script type="module" src="js/game.js"></script>
+    <script type="module" src="./src/main.js"></script>
 </body>
 </html>
